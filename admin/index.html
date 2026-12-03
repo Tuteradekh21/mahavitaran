@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Frienly - Admin Management Console</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Auth Gate / Login Modal -->
+  <div id="login-modal" class="login-overlay">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon-wrap">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2>FRIENLY CONSOLE</h2>
+        <p>Admin Dashboard & Asset Control</p>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <div class="input-group">
+          <label for="admin-password">Admin Password</label>
+          <div class="password-input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="admin-password" placeholder="Enter password (default: admin)" required autocomplete="current-password" />
+            <button type="button" id="toggle-pwd-btn" class="icon-btn" aria-label="Toggle password visibility">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <span class="input-hint">Default password is: <code>admin</code></span>
+        </div>
+
+        <button type="submit" id="login-btn" class="btn-primary btn-block">
+          <span>Log In to Dashboard</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Admin Layout -->
+  <div id="admin-app" class="admin-layout" style="display: none;">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-pill">
+          <i class="fa-solid fa-video"></i>
+          <div>
+            <div class="app-brand-name" id="sidebar-app-name">FRIENLY</div>
+            <div class="app-sub-badge">ADMIN SUITE</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin sections">
+        <button type="button" class="nav-item nav-item-locked" data-tab="tab-overview" disabled aria-disabled="true" title="Locked">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Overview</span>
+          <span class="lock-badge" aria-label="Locked"><i class="fa-solid fa-lock"></i></span>
+        </button>
+        <button type="button" class="nav-item active" data-tab="tab-apk" aria-current="page">
+          <i class="fa-brands fa-android"></i>
+          <span>APK Management</span>
+          <span class="badge-pill" id="apk-status-pill">Ready</span>
+        </button>
+        <button type="button" class="nav-item nav-item-locked" data-tab="tab-branding" disabled aria-disabled="true" title="Locked">
+          <i class="fa-solid fa-gem"></i>
+          <span>Logo & Identity</span>
+          <span class="lock-badge" aria-label="Locked"><i class="fa-solid fa-lock"></i></span>
+        </button>
+        <button type="button" class="nav-item nav-item-locked" data-tab="tab-hero" disabled aria-disabled="true" title="Locked">
+          <i class="fa-solid fa-image"></i>
+          <span>Hero Banner</span>
+          <span class="lock-badge" aria-label="Locked"><i class="fa-solid fa-lock"></i></span>
+        </button>
+        <button type="button" class="nav-item nav-item-locked" data-tab="tab-screenshots" disabled aria-disabled="true" title="Locked">
+          <i class="fa-solid fa-mobile-screen"></i>
+          <span>Screenshots Carousel</span>
+          <span class="badge-pill" id="screenshot-count-pill" hidden>4</span>
+          <span class="lock-badge" aria-label="Locked"><i class="fa-solid fa-lock"></i></span>
+        </button>
+        <button type="button" class="nav-item nav-item-locked" data-tab="tab-content" disabled aria-disabled="true" title="Locked">
+          <i class="fa-solid fa-pen-nib"></i>
+          <span>Content & Stats</span>
+          <span class="lock-badge" aria-label="Locked"><i class="fa-solid fa-lock"></i></span>
+        </button>
+        <button type="button" class="nav-item nav-item-locked" data-tab="tab-security" disabled aria-disabled="true" title="Locked">
+          <i class="fa-solid fa-key"></i>
+          <span>Security</span>
+          <span class="lock-badge" aria-label="Locked"><i class="fa-solid fa-lock"></i></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="btn-view-site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Public Page</span>
+        </a>
+        <button id="logout-btn" class="btn-logout">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-toggle" class="mobile-toggle-btn">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="breadcrumbs">
+            <span class="crumb-root">Frienly Admin</span>
+            <span class="crumb-separator">/</span>
+            <span class="crumb-active" id="crumb-active-title">APK Management</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="server-status">
+            <span class="pulse-dot"></span> Server Online
+          </div>
+          <a href="/" target="_blank" class="btn-preview-small">
+            <i class="fa-solid fa-eye"></i> Live Site
+          </a>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW (LOCKED) -->
+      <section id="tab-overview" class="tab-pane" inert hidden>
+        <div class="section-title-wrap">
+          <h2>Dashboard Overview</h2>
+          <p>Quick status and management for your Frienly dating app landing page.</p>
+        </div>
+
+        <div class="stats-cards-grid">
+          <!-- Card 1: APK Status -->
+          <div class="glass-card stat-card">
+            <div class="stat-card-icon apk-icon">
+              <i class="fa-brands fa-android"></i>
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-label">Active APK Build</div>
+              <div class="stat-value" id="ov-apk-version">v1.0</div>
+              <div class="stat-meta" id="ov-apk-size">Status: Checking...</div>
+            </div>
+            <button class="card-action-btn" onclick="switchTab('tab-apk')">Manage APK →</button>
+          </div>
+
+          <!-- Card 2: Total Downloads -->
+          <div class="glass-card stat-card">
+            <div class="stat-card-icon dl-icon">
+              <i class="fa-solid fa-cloud-arrow-down"></i>
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-label">Total APK Downloads</div>
+              <div class="stat-value" id="ov-download-count">0</div>
+              <div class="stat-meta">Direct installer downloads</div>
+            </div>
+            <a href="/api/download/apk" class="card-action-btn" id="ov-test-dl-btn">Test Download ↓</a>
+          </div>
+
+          <!-- Card 3: Screenshots Count -->
+          <div class="glass-card stat-card">
+            <div class="stat-card-icon gallery-icon">
+              <i class="fa-solid fa-images"></i>
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-label">App Carousel Photos</div>
+              <div class="stat-value" id="ov-screenshots-count">4</div>
+              <div class="stat-meta">Active preview slides</div>
+            </div>
+            <button class="card-action-btn" onclick="switchTab('tab-screenshots')">Manage Slides →</button>
+          </div>
+
+          <!-- Card 4: Hero Status -->
+          <div class="glass-card stat-card">
+            <div class="stat-card-icon banner-icon">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-label">Landing Page Banner</div>
+              <div class="stat-value">Active</div>
+              <div class="stat-meta">Custom Hero Graphic</div>
+            </div>
+            <button class="card-action-btn" onclick="switchTab('tab-hero')">Change Banner →</button>
+          </div>
+        </div>
+
+        <!-- Quick Upload Hub -->
+        <div class="grid-2-col mt-4">
+          <!-- Quick APK Card -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-brands fa-android text-pink"></i> Current Live APK</h3>
+              <span class="tag-status" id="ov-apk-badge">Ready</span>
+            </div>
+            <div class="card-body">
+              <div class="apk-info-box">
+                <div class="apk-info-row">
+                  <span class="info-label">File Name:</span>
+                  <span class="info-val font-mono" id="ov-apk-filename">-</span>
+                </div>
+                <div class="apk-info-row">
+                  <span class="info-label">Version:</span>
+                  <span class="info-val" id="ov-apk-ver-detail">-</span>
+                </div>
+                <div class="apk-info-row">
+                  <span class="info-label">File Size:</span>
+                  <span class="info-val" id="ov-apk-filesize">-</span>
+                </div>
+                <div class="apk-info-row">
+                  <span class="info-label">Last Updated:</span>
+                  <span class="info-val" id="ov-apk-date">-</span>
+                </div>
+              </div>
+              <div class="btn-row mt-3">
+                <button class="btn-primary" onclick="switchTab('tab-apk')">
+                  <i class="fa-solid fa-upload"></i> Upload Newer APK
+                </button>
+                <a href="/api/download/apk" class="btn-secondary" id="ov-download-link">
+                  <i class="fa-solid fa-download"></i> Download Current APK
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Preview Card -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-desktop text-pink"></i> Live Assets Preview</h3>
+              <a href="/" target="_blank" class="link-small">Open in Full Page</a>
+            </div>
+            <div class="card-body">
+              <div class="preview-mini-banner" id="ov-mini-hero">
+                <div class="preview-mini-overlay">
+                  <div class="preview-mini-logo-wrap">
+                    <div id="ov-mini-logo-display">
+                      <i class="fa-solid fa-video"></i>
+                    </div>
+                    <span id="ov-mini-app-title">FRIENLY</span>
+                  </div>
+                  <div class="preview-mini-tag" id="ov-mini-tagline">REAL FACES. LIVE VIDEO. ZERO CATFISHING.</div>
+                </div>
+              </div>
+              <div class="btn-row mt-3">
+                <button class="btn-secondary" onclick="switchTab('tab-branding')">
+                  <i class="fa-solid fa-pen"></i> Edit Brand & Logo
+                </button>
+                <button class="btn-secondary" onclick="switchTab('tab-hero')">
+                  <i class="fa-solid fa-image"></i> Edit Hero Image
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: APK MANAGEMENT (DIRECT DOWNLOAD LINK) -->
+      <section id="tab-apk" class="tab-pane active">
+        <div class="section-title-wrap">
+          <h2>Direct APK Download Link Management</h2>
+          <p>Paste the direct download URL for your Android APK (Google Drive, MediaFire, Dropbox, GitHub Release direct link, or CDN). Download buttons on the site will instantly trigger this link.</p>
+        </div>
+
+        <div class="grid-2-col">
+          <!-- Direct Link Configuration Card -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-link"></i> Set Direct Download Link</h3>
+              <span class="tag-status" id="apk-live-status-tag">Active</span>
+            </div>
+            <div class="card-body">
+              <p class="text-muted" style="font-size: 12.5px; margin-bottom: 16px;">
+                Enter your direct APK download link. When visitors click download on the site, their browser will download directly from this link.
+              </p>
+
+              <form id="direct-apk-form">
+                <div class="input-group">
+                  <label for="direct-apk-url">Direct APK Download URL</label>
+                  <div class="password-input-wrap">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                    <input type="url" id="direct-apk-url" placeholder="https://..." required />
+                  </div>
+                  <span class="input-hint">Direct downloadable link to your .apk file (starts with https://)</span>
+                </div>
+
+                <div class="grid-2-col mt-2">
+                  <div class="input-group">
+                    <label for="direct-apk-version">App Version</label>
+                    <input type="text" id="direct-apk-version" placeholder="1.0" required />
+                    <span class="input-hint">e.g. 1.0, 1.2, 2.0</span>
+                  </div>
+
+                  <div class="input-group">
+                    <label for="direct-apk-size">File Size</label>
+                    <input type="text" id="direct-apk-size" placeholder="15.5 MB" />
+                    <span class="input-hint">e.g. 15.5 MB, 32 MB</span>
+                  </div>
+                </div>
+
+                <div class="input-group mt-2">
+                  <label for="direct-apk-filename">APK Display Name (Optional)</label>
+                  <input type="text" id="direct-apk-filename" placeholder="Frienly_v1.0.apk" />
+                </div>
+
+                <div class="btn-row mt-4">
+                  <button type="submit" class="btn-primary btn-block" id="direct-apk-save-btn">
+                    <i class="fa-solid fa-bolt"></i> Save &amp; Set Live Download Link
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Active Distribution Details Card -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-circle-check"></i> Active Download Status</h3>
+            </div>
+            <div class="card-body">
+              <div class="apk-detail-card">
+                <div class="apk-detail-header">
+                  <div class="apk-icon-circle">
+                    <i class="fa-brands fa-android"></i>
+                  </div>
+                  <div>
+                    <h4 id="apk-card-title">Frienly Android App</h4>
+                    <span class="apk-card-version" id="apk-card-version">v1.0</span>
+                  </div>
+                </div>
+
+                <div class="detail-list mt-3">
+                  <div class="detail-item">
+                    <span class="text-muted">Download Mode:</span>
+                    <span class="font-mono" id="apk-source-type">Direct High-Speed CDN / Link</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="text-muted">Live Download Link:</span>
+                    <span class="font-mono" id="apk-file-stored" style="word-break: break-all; max-width: 260px;">-</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="text-muted">File Size:</span>
+                    <span id="apk-size-stored">-</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="text-muted">Total Download Clicks:</span>
+                    <span id="apk-downloads-stored" style="font-weight: 800;">0</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="text-muted">Last Updated:</span>
+                    <span id="apk-date-stored">-</span>
+                  </div>
+                </div>
+
+                <div class="btn-row mt-4" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <a href="#" target="_blank" class="btn-primary" id="apk-test-download-link" style="flex: 1; text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> Test Download Link
+                  </a>
+                  <button type="button" class="btn-secondary" id="btn-copy-apk-link" title="Copy Link to Clipboard">
+                    <i class="fa-solid fa-copy"></i> Copy Link
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: APP IDENTITY & LOGO (LOCKED) -->
+      <section id="tab-branding" class="tab-pane" inert hidden>
+        <div class="section-title-wrap">
+          <h2>App Logo &amp; Identity</h2>
+          <p>Customize your app branding, upload an app logo image or icon, and set taglines.</p>
+        </div>
+
+        <div class="grid-2-col">
+          <!-- Logo Upload Card -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-image text-pink"></i> App / Game Logo</h3>
+            </div>
+            <div class="card-body">
+              <div class="current-logo-preview-wrap">
+                <div class="logo-preview-box" id="logo-preview-box">
+                  <div id="logo-fallback-icon" class="logo-fallback">
+                    <i class="fa-solid fa-video"></i>
+                  </div>
+                  <img id="logo-preview-img" src="" alt="App Logo" style="display: none;" />
+                </div>
+                <div class="logo-preview-info">
+                  <h4 id="logo-status-title">Default Brand Icon</h4>
+                  <p class="text-muted">Recommended: Square PNG with transparent background or SVG (min 200x200px).</p>
+                </div>
+              </div>
+
+              <form id="logo-upload-form" class="mt-4">
+                <div class="drop-zone" id="logo-drop-zone">
+                  <i class="fa-solid fa-cloud-arrow-up drop-zone-icon"></i>
+                  <p class="drop-zone-text">Drop your <strong>Logo image</strong> here, or browse</p>
+                  <span class="drop-zone-hint">PNG, WebP, JPG, SVG up to 25 MB</span>
+                  <input type="file" id="logo-file-input" accept="image/*" style="display: none;" />
+                </div>
+
+                <div id="logo-selected-info" class="selected-file-info" style="display: none;">
+                  <i class="fa-solid fa-image"></i>
+                  <span id="logo-file-name">logo.png</span>
+                  <button type="button" id="logo-file-clear" class="btn-text-danger"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <button type="submit" id="logo-upload-btn" class="btn-primary btn-block mt-3" disabled>
+                  <i class="fa-solid fa-upload"></i> Upload &amp; Update Logo
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- App Details Form -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-font text-pink"></i> Brand Titles &amp; Tagline</h3>
+            </div>
+            <div class="card-body">
+              <form id="identity-form">
+                <div class="input-group">
+                  <label for="input-app-name">App Name</label>
+                  <input type="text" id="input-app-name" placeholder="Frienly" required />
+                </div>
+
+                <div class="input-group">
+                  <label for="input-app-title">Header Display Title</label>
+                  <input type="text" id="input-app-title" placeholder="Frienly Dating" required />
+                  <span class="input-hint">Shown in top navigation header.</span>
+                </div>
+
+                <div class="input-group">
+                  <label for="input-auth-badge">Govt Authorization Badge Text</label>
+                  <input type="text" id="input-auth-badge" placeholder="Govt Authorized & Verified" />
+                </div>
+
+                <div class="input-group">
+                  <label for="input-tagline">Main Tagline</label>
+                  <input type="text" id="input-tagline" placeholder="REAL FACES. LIVE VIDEO. ZERO CATFISHING." />
+                </div>
+
+                <button type="submit" class="btn-primary btn-block mt-3">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Brand Details
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: HERO BANNER (LOCKED) -->
+      <section id="tab-hero" class="tab-pane" inert hidden>
+        <div class="section-title-wrap">
+          <h2>Hero Banner Management</h2>
+          <p>The Hero Banner is the primary visual backdrop on the landing page.</p>
+        </div>
+
+        <div class="grid-2-col">
+          <!-- Live Preview of Hero -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-eye text-pink"></i> Current Hero Banner</h3>
+            </div>
+            <div class="card-body">
+              <div class="hero-live-preview" id="hero-preview-stage">
+                <div class="hero-stage-overlay"></div>
+                <div class="hero-stage-content">
+                  <div class="badge-mini"><i class="fa-solid fa-circle-check"></i> <span id="hero-preview-badge">Govt Authorized</span></div>
+                  <h3 id="hero-preview-title">FRIENLY</h3>
+                  <p id="hero-preview-tag">REAL FACES. LIVE VIDEO. ZERO CATFISHING.</p>
+                </div>
+              </div>
+              <div class="banner-meta mt-3">
+                <span class="text-muted">Image Source:</span>
+                <span class="font-mono text-pink" id="hero-current-url">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload New Hero Banner -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-cloud-arrow-up text-pink"></i> Upload New Banner</h3>
+            </div>
+            <div class="card-body">
+              <form id="hero-upload-form">
+                <div class="drop-zone" id="hero-drop-zone">
+                  <i class="fa-solid fa-panorama drop-zone-icon"></i>
+                  <p class="drop-zone-text">Drop your <strong>Hero Banner image</strong> here, or browse</p>
+                  <span class="drop-zone-hint">Recommended: 800x1200 or 1080x1920 portrait/cover image (JPG, WebP, PNG)</span>
+                  <input type="file" id="hero-file-input" accept="image/*" style="display: none;" required />
+                </div>
+
+                <div id="hero-selected-info" class="selected-file-info" style="display: none;">
+                  <i class="fa-solid fa-image"></i>
+                  <span id="hero-file-name">banner.jpg</span>
+                  <button type="button" id="hero-file-clear" class="btn-text-danger"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <button type="submit" id="hero-upload-btn" class="btn-primary btn-block mt-3" disabled>
+                  <i class="fa-solid fa-upload"></i> Upload &amp; Set Live Banner
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SCREENSHOTS CAROUSEL (LOCKED) -->
+      <section id="tab-screenshots" class="tab-pane" inert hidden>
+        <div class="section-title-wrap">
+          <h2>Screenshot Carousel Management</h2>
+          <p>Add, replace, or delete the app preview screenshots featured in the landing page carousel.</p>
+        </div>
+
+        <!-- Upload New Screenshots Card -->
+        <div class="glass-card mb-4">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-plus-circle text-pink"></i> Add New Screenshots</h3>
+          </div>
+          <div class="card-body">
+            <form id="screenshot-upload-form">
+              <div class="grid-2-col">
+                <div class="drop-zone" id="screenshots-drop-zone">
+                  <i class="fa-solid fa-mobile-screen-button drop-zone-icon"></i>
+                  <p class="drop-zone-text">Drop one or more <strong>app screenshots</strong> here, or browse</p>
+                  <span class="drop-zone-hint">Mobile portrait screenshots (PNG, JPG, WebP) - multiple files supported</span>
+                  <input type="file" id="screenshot-file-input" accept="image/*" multiple style="display: none;" required />
+                </div>
+
+                <div>
+                  <div class="input-group">
+                    <label for="screenshot-caption-input">Default Caption (Optional)</label>
+                    <input type="text" id="screenshot-caption-input" placeholder="e.g. Live Verified Video Call" />
+                  </div>
+                  <div id="screenshots-selected-list" class="screenshots-selected-list"></div>
+                  <button type="submit" id="screenshot-upload-btn" class="btn-primary btn-block mt-3" disabled>
+                    <i class="fa-solid fa-upload"></i> Upload Screenshots
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Current Screenshots Gallery -->
+        <div class="glass-card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3><i class="fa-solid fa-images text-pink"></i> Active Screenshots in Carousel</h3>
+              <span class="text-muted" id="active-screenshots-count-label">4 items</span>
+            </div>
+            <div class="header-action-btns" style="display: flex; gap: 8px;">
+              <button type="button" id="btn-reset-screenshots" class="btn-secondary" style="padding: 7px 14px; font-size: 11.5px;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+              </button>
+              <button type="button" id="btn-clear-all-screenshots" class="btn-secondary" style="padding: 7px 14px; font-size: 11.5px; border-color: rgba(239,68,68,0.5); color: #fca5a5;">
+                <i class="fa-solid fa-trash-can"></i> Delete All
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="screenshots-gallery-grid" class="screenshots-grid">
+              <!-- Dynamically populated with Replace & Delete buttons -->
+            </div>
+            <input type="file" id="replace-screenshot-input" accept="image/*" style="display: none;" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: CONTENT & STATS (LOCKED) -->
+      <section id="tab-content" class="tab-pane" inert hidden>
+        <div class="section-title-wrap">
+          <h2>Page Content &amp; Statistics</h2>
+          <p>Configure the trust numbers, badges, and the About section on the download page.</p>
+        </div>
+
+        <div class="grid-2-col">
+          <!-- Stats Bar -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-chart-simple text-pink"></i> Key Statistics Bar</h3>
+            </div>
+            <div class="card-body">
+              <form id="stats-form">
+                <div class="input-group">
+                  <label for="stat-rating">App Rating</label>
+                  <input type="text" id="stat-rating" placeholder="4.9" />
+                </div>
+                <div class="input-group">
+                  <label for="stat-reviews">Reviews Subtitle</label>
+                  <input type="text" id="stat-reviews" placeholder="25k reviews" />
+                </div>
+                <div class="input-group">
+                  <label for="stat-pricing">Pricing Pill</label>
+                  <input type="text" id="stat-pricing" placeholder="Totally Free" />
+                </div>
+                <div class="input-group">
+                  <label for="stat-verification">Verification Pill</label>
+                  <input type="text" id="stat-verification" placeholder="100% ID Verified" />
+                </div>
+                <div class="input-group">
+                  <label for="stat-matches">Matches Count</label>
+                  <input type="text" id="stat-matches" placeholder="100K+ Matches" />
+                </div>
+                <button type="submit" class="btn-primary btn-block mt-3">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Stats
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- About Section -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-circle-info text-pink"></i> About Section Details</h3>
+            </div>
+            <div class="card-body">
+              <form id="about-form">
+                <div class="input-group">
+                  <label for="about-title-input">Section Title</label>
+                  <input type="text" id="about-title-input" placeholder="ABOUT THE APP" />
+                </div>
+                <div class="input-group">
+                  <label for="about-desc-input">Description Paragraph</label>
+                  <textarea id="about-desc-input" rows="5" placeholder="App description..."></textarea>
+                </div>
+                <div class="input-group">
+                  <label for="about-tags-input">Feature Tags (comma separated)</label>
+                  <input type="text" id="about-tags-input" placeholder="Video First, Govt ID Verified, Anti-Catfish, 100% Free" />
+                </div>
+                <button type="submit" class="btn-primary btn-block mt-3">
+                  <i class="fa-solid fa-floppy-disk"></i> Save About Info
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: SECURITY (LOCKED) -->
+      <section id="tab-security" class="tab-pane" inert hidden>
+        <div class="section-title-wrap">
+          <h2>Admin Security</h2>
+          <p>Change your console access password.</p>
+        </div>
+
+        <div class="glass-card max-w-500">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-shield-halved text-pink"></i> Change Admin Password</h3>
+          </div>
+          <div class="card-body">
+            <form id="password-form">
+              <div class="input-group">
+                <label for="current-pwd">Current Password</label>
+                <input type="password" id="current-pwd" required />
+              </div>
+              <div class="input-group">
+                <label for="new-pwd">New Password</label>
+                <input type="password" id="new-pwd" minlength="3" required />
+              </div>
+              <div class="input-group">
+                <label for="confirm-pwd">Confirm New Password</label>
+                <input type="password" id="confirm-pwd" minlength="3" required />
+              </div>
+              <button type="submit" class="btn-primary btn-block mt-3">
+                <i class="fa-solid fa-key"></i> Update Password
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

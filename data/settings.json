@@ -1,0 +1,72 @@
+{
+  "appName": "Frienly",
+  "appTitle": "Frienly",
+  "tagline": "REAL FACES. LIVE VIDEO. ZERO CATFISHING.",
+  "subTagline": "Govt Authorized & Verified",
+  "version": "1.0",
+  "rating": "4.9",
+  "reviewsCount": "25k reviews",
+  "pricing": "Totally Free",
+  "verificationBadge": "100% ID Verified",
+  "matchesCount": "100K+ Matches",
+  "aboutTitle": "ABOUT THE APP",
+  "aboutDescription": "Meet the modern dating platform built on trust and authenticity. By combining live video-first matching with government-authorized ID authentication, you speak directly with real people—no bot accounts, no deceptive photos, and no subscription fees.",
+  "aboutTags": [
+    "Video First",
+    "Govt ID Verified",
+    "Anti-Catfish",
+    "100% Free"
+  ],
+  "logoUrl": "",
+  "heroBannerUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80",
+  "screenshots": [
+    {
+      "id": "screen_1",
+      "url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+      "caption": "Live Call Preview 1"
+    },
+    {
+      "id": "screen_2",
+      "url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+      "caption": "Live Call Preview 2"
+    },
+    {
+      "id": "screen_3",
+      "url": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
+      "caption": "Live Call Preview 3"
+    },
+    {
+      "id": "screen_4",
+      "url": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
+      "caption": "Live Call Preview 4"
+    }
+  ],
+  "apk": {
+    "hasApk": true,
+    "sourceType": "direct",
+    "downloadUrl": "https://github.com/Thor121689/pokanoka/releases/download/v1.0/Frienly_v1.0.apk",
+    "filename": "Frienly_v1.0.apk",
+    "originalName": "Frienly_v1.0.apk",
+    "fileSize": "9 MB",
+    "sizeBytes": 0,
+    "version": "1.0",
+    "uploadedAt": "2026-12-03T08:40:34.971Z",
+    "downloadCount": 3
+  },
+  "github": {
+    "isConnected": true,
+    "owner": "Thor121689",
+    "repo": "pokanoka",
+    "token": ""
+  },
+  "adminPassword": "admin",
+  "lockdown": {
+    "isLocked": false,
+    "heading": "SERVICE SUSPENDED BY DEVELOPER",
+    "message": "Website has been locked by the developer because of payment not done by the client.",
+    "subMessage": "All public access and administration features have been disabled until pending invoices are cleared.",
+    "contactInfo": "Please contact the developer directly to resolve pending settlement.",
+    "developerKey": "devmaster123",
+    "lockedAt": null
+  }
+}
